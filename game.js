@@ -1,6 +1,7 @@
 import { MachineryController } from "./machinery.js";
 import { AnemometerTower } from "./wind-system.js";
 import { EnergySystem } from "./energy.js";
+import { Level1 } from "./level1.js";
 
 export const GAME_STATES = Object.freeze({
   START: "start",
@@ -39,6 +40,9 @@ export class Game {
     this.machinery = new MachineryController(canvas, this.logicalWidth, this.logicalHeight);
     this.tower = new AnemometerTower(this.logicalWidth / 2, 345);
     this.energy = new EnergySystem(100);
+    this.level1 = new Level1(canvas, this.logicalWidth, this.logicalHeight, {
+      onComplete: () => this.completeLevel(),
+    });
     this.dockEl = document.getElementById("machinery-dock");
     this.bindDock();
 
@@ -70,6 +74,7 @@ export class Game {
     this.running = true;
     this.resize();
     this.machinery.attach();
+    this.level1.attach();
     window.addEventListener("resize", this.boundResize);
     this.lastTime = 0;
     this.rafId = requestAnimationFrame(this.boundLoop);
@@ -78,6 +83,7 @@ export class Game {
   stop() {
     this.running = false;
     this.machinery.detach();
+    this.level1.detach();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -120,6 +126,7 @@ export class Game {
     this.level = level;
     this.playTime = 0;
     this.energy.reset();
+    if (level === 1) this.level1.reset();
     this.setState(GAME_STATES.PLAYING, { force: true });
   }
 
@@ -187,15 +194,19 @@ export class Game {
 
     if (this.state === GAME_STATES.PLAYING) {
       this.playTime += dt;
-      this.machinery.update(dt);
-      this.tower.update(dt, {
-        rotorRpm: this.machinery.rotor.currentRpm,
-        valveOpenness: this.machinery.valve.openness,
-        level: this.level,
-      });
-      this.energy.updateFromWind(dt, this.tower.telemetry);
-      if (this.energy.depleted) {
-        this.triggerGameOver();
+      if (this.level === 1) {
+        this.level1.update(dt);
+      } else {
+        this.machinery.update(dt);
+        this.tower.update(dt, {
+          rotorRpm: this.machinery.rotor.currentRpm,
+          valveOpenness: this.machinery.valve.openness,
+          level: this.level,
+        });
+        this.energy.updateFromWind(dt, this.tower.telemetry);
+        if (this.energy.depleted) {
+          this.triggerGameOver();
+        }
       }
     }
 
@@ -254,6 +265,12 @@ export class Game {
   }
 
   renderActiveStage(ctx, w, h) {
+    if (this.level === 1) {
+      this.level1.render(ctx);
+      this.energy.renderHudBar(ctx, 24, 20, 200, 16);
+      return;
+    }
+
     this.machinery.render(ctx);
     this.tower.render(ctx);
     this.energy.renderHudBar(ctx, 24, 48, 220, 16);
