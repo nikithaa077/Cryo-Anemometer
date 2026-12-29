@@ -4,6 +4,7 @@ import { EnergySystem } from "./energy.js";
 import { Level1 } from "./level1.js";
 import { Level2 } from "./level2.js";
 import { Level3 } from "./level3.js";
+import { Level4 } from "./level4.js";
 
 export const GAME_STATES = Object.freeze({
   START: "start",
@@ -52,6 +53,9 @@ export class Game {
       onComplete: () => this.completeLevel(),
       onGameOver: () => this.triggerGameOver(),
     });
+    this.level4 = new Level4(canvas, this.logicalWidth, this.logicalHeight, {
+      onComplete: () => this.completeLevel(),
+    });
     this.dockEl = document.getElementById("machinery-dock");
     this.bindDock();
 
@@ -86,6 +90,7 @@ export class Game {
     this.level1.attach();
     this.level2.attach();
     this.level3.attach();
+    this.level4.attach();
     window.addEventListener("resize", this.boundResize);
     this.lastTime = 0;
     this.rafId = requestAnimationFrame(this.boundLoop);
@@ -97,6 +102,7 @@ export class Game {
     this.level1.detach();
     this.level2.detach();
     this.level3.detach();
+    this.level4.detach();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -142,6 +148,7 @@ export class Game {
     if (level === 1) this.level1.reset();
     if (level === 2) this.level2.reset();
     if (level === 3) this.level3.reset();
+    if (level === 4) this.level4.reset();
     this.setState(GAME_STATES.PLAYING, { force: true });
   }
 
@@ -215,6 +222,8 @@ export class Game {
         this.level2.update(dt);
       } else if (this.level === 3) {
         this.level3.update(dt);
+      } else if (this.level === 4) {
+        this.level4.update(dt);
       } else {
         this.machinery.update(dt);
         this.tower.update(dt, {
@@ -296,6 +305,11 @@ export class Game {
     }
     if (this.level === 3) {
       this.level3.render(ctx);
+      this.energy.renderHudBar(ctx, 24, 20, 200, 16);
+      return;
+    }
+    if (this.level === 4) {
+      this.level4.render(ctx);
       this.energy.renderHudBar(ctx, 24, 20, 200, 16);
       return;
     }
