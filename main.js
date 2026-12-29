@@ -10,7 +10,7 @@ const game = new Game(canvas, {
   },
 });
 
-initMenu({
+const menu = initMenu({
   onPlay: (level) => {
     game.startGame(level);
   },
@@ -22,6 +22,10 @@ initMenu({
       game.setParticlesEnabled(value);
     }
   },
+});
+
+window.addEventListener("cryo:unlock-level", (e) => {
+  menu.unlockLevel(e.detail?.level ?? 1);
 });
 
 // Expose game instance for debugging / quick state inspection

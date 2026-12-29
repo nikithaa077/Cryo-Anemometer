@@ -55,14 +55,40 @@ export function initMenu({ onPlay, onSelectLevel, onSettingChange }) {
     btn.addEventListener("click", () => showOverlay("main"));
   });
 
-  // Level cards
+  const STORAGE_KEY = "cryo_unlocked_level";
+  let unlockedLevel = Math.max(1, Math.min(5, Number(localStorage.getItem(STORAGE_KEY)) || 1));
+
+  function syncLevelCards() {
+    document.querySelectorAll("[data-level]").forEach((card) => {
+      const level = Number(card.dataset.level) || 1;
+      const locked = level > unlockedLevel;
+      card.classList.toggle("is-locked", locked);
+      card.setAttribute("aria-disabled", String(locked));
+      const badge = card.querySelector(".level-badge");
+      if (badge) badge.textContent = locked ? "LOCKED" : "UNLOCKED";
+    });
+  }
+
+  function unlockLevel(level) {
+    const next = Math.max(1, Math.min(5, level));
+    if (next > unlockedLevel) {
+      unlockedLevel = next;
+      localStorage.setItem(STORAGE_KEY, String(unlockedLevel));
+      syncLevelCards();
+    }
+  }
+
+  // Level cards (prevent direct access to locked levels)
   document.querySelectorAll("[data-level]").forEach((card) => {
     card.addEventListener("click", () => {
       const level = Number(card.dataset.level) || 1;
+      if (level > unlockedLevel) return;
       onSelectLevel?.(level);
       enterGame(level);
     });
   });
+
+  syncLevelCards();
 
   // Return to menu HUD button
   backHudBtn.addEventListener("click", returnToMenu);
@@ -103,6 +129,8 @@ export function initMenu({ onPlay, onSelectLevel, onSettingChange }) {
   return {
     showOverlay,
     returnToMenu,
+    unlockLevel,
+    syncLevelCards,
     isMenuOpen: () => !inGame,
   };
 }

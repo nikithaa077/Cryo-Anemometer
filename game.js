@@ -274,6 +274,9 @@ export class Game {
         time: this.playTime,
       });
     } else {
+      window.dispatchEvent(
+        new CustomEvent("cryo:unlock-level", { detail: { level: this.level + 1 } })
+      );
       this.setState(GAME_STATES.LEVEL_COMPLETE);
       this.showOutcomeOverlay("overlay-level-complete", "lc", {
         score: scoreData.totalScore,
