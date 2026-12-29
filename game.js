@@ -5,6 +5,7 @@ import { Level1 } from "./level1.js";
 import { Level2 } from "./level2.js";
 import { Level3 } from "./level3.js";
 import { Level4 } from "./level4.js";
+import { Level5 } from "./level5.js";
 
 export const GAME_STATES = Object.freeze({
   START: "start",
@@ -29,7 +30,7 @@ export class Game {
 
     this.state = GAME_STATES.START;
     this.level = 1;
-    this.maxLevels = 4;
+    this.maxLevels = 5;
 
     this.running = false;
     this.rafId = null;
@@ -54,6 +55,9 @@ export class Game {
       onGameOver: () => this.triggerGameOver(),
     });
     this.level4 = new Level4(canvas, this.logicalWidth, this.logicalHeight, {
+      onComplete: () => this.completeLevel(),
+    });
+    this.level5 = new Level5(canvas, this.logicalWidth, this.logicalHeight, {
       onComplete: () => this.completeLevel(),
     });
     this.dockEl = document.getElementById("machinery-dock");
@@ -91,6 +95,7 @@ export class Game {
     this.level2.attach();
     this.level3.attach();
     this.level4.attach();
+    this.level5.attach();
     window.addEventListener("resize", this.boundResize);
     this.lastTime = 0;
     this.rafId = requestAnimationFrame(this.boundLoop);
@@ -103,6 +108,7 @@ export class Game {
     this.level2.detach();
     this.level3.detach();
     this.level4.detach();
+    this.level5.detach();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -149,6 +155,7 @@ export class Game {
     if (level === 2) this.level2.reset();
     if (level === 3) this.level3.reset();
     if (level === 4) this.level4.reset();
+    if (level === 5) this.level5.reset();
     this.setState(GAME_STATES.PLAYING, { force: true });
   }
 
@@ -224,6 +231,8 @@ export class Game {
         this.level3.update(dt);
       } else if (this.level === 4) {
         this.level4.update(dt);
+      } else if (this.level === 5) {
+        this.level5.update(dt);
       } else {
         this.machinery.update(dt);
         this.tower.update(dt, {
@@ -310,6 +319,11 @@ export class Game {
     }
     if (this.level === 4) {
       this.level4.render(ctx);
+      this.energy.renderHudBar(ctx, 24, 20, 200, 16);
+      return;
+    }
+    if (this.level === 5) {
+      this.level5.render(ctx);
       this.energy.renderHudBar(ctx, 24, 20, 200, 16);
       return;
     }
