@@ -9,6 +9,7 @@ import { Level5 } from "./level5.js";
 import { createHud } from "./hud.js";
 import { calculateLevelScore } from "./scoring.js";
 import { EffectsEngine } from "./effects.js";
+import { AudioManager } from "./audio.js";
 
 export const GAME_STATES = Object.freeze({
   START: "start",
@@ -45,6 +46,7 @@ export class Game {
     this.particlesEnabled = true;
     this.particles = this.createParticles(64);
     this.effects = new EffectsEngine(this.logicalWidth, this.logicalHeight);
+    this.audio = new AudioManager();
     this.machinery = new MachineryController(canvas, this.logicalWidth, this.logicalHeight);
     this.tower = new AnemometerTower(this.logicalWidth / 2, 345);
     this.energy = new EnergySystem(100);
@@ -71,6 +73,7 @@ export class Game {
       onSettings: () => document.getElementById("overlay-settings")?.classList.add("is-active"),
       onMuteToggle: (muted) => {
         this.muted = muted;
+        this.audio.setMasterMute(muted);
       },
     });
     this.muted = false;
@@ -166,6 +169,7 @@ export class Game {
     this.playTime = 0;
     this.energy.reset();
     this.effects.triggerSweep();
+    this.audio.startMusic();
     if (level === 1) this.level1.reset();
     if (level === 2) this.level2.reset();
     if (level === 3) this.level3.reset();
@@ -188,6 +192,7 @@ export class Game {
   }
 
   completeLevel() {
+    this.audio.playVictory();
     if (this.level >= this.maxLevels) {
       this.setState(GAME_STATES.VICTORY);
     } else {
@@ -206,6 +211,7 @@ export class Game {
   }
 
   triggerGameOver() {
+    this.audio.playError();
     this.setState(GAME_STATES.GAME_OVER);
   }
 
