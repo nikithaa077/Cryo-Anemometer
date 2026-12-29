@@ -1,5 +1,6 @@
 import { MachineryController } from "./machinery.js";
 import { AnemometerTower } from "./wind-system.js";
+import { EnergySystem } from "./energy.js";
 
 export const GAME_STATES = Object.freeze({
   START: "start",
@@ -37,6 +38,7 @@ export class Game {
     this.particles = this.createParticles(64);
     this.machinery = new MachineryController(canvas, this.logicalWidth, this.logicalHeight);
     this.tower = new AnemometerTower(this.logicalWidth / 2, 345);
+    this.energy = new EnergySystem(100);
     this.dockEl = document.getElementById("machinery-dock");
     this.bindDock();
 
@@ -117,6 +119,7 @@ export class Game {
   startGame(level = 1) {
     this.level = level;
     this.playTime = 0;
+    this.energy.reset();
     this.setState(GAME_STATES.PLAYING, { force: true });
   }
 
@@ -190,6 +193,10 @@ export class Game {
         valveOpenness: this.machinery.valve.openness,
         level: this.level,
       });
+      this.energy.updateFromWind(dt, this.tower.telemetry);
+      if (this.energy.depleted) {
+        this.triggerGameOver();
+      }
     }
 
     if (this.particlesEnabled) {
@@ -249,6 +256,7 @@ export class Game {
   renderActiveStage(ctx, w, h) {
     this.machinery.render(ctx);
     this.tower.render(ctx);
+    this.energy.renderHudBar(ctx, 24, 48, 220, 16);
 
     ctx.fillStyle = "rgba(186, 230, 253, 0.85)";
     ctx.font = "600 13px system-ui, -apple-system, sans-serif";
