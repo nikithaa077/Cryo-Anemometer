@@ -77,10 +77,68 @@ export class Game {
       },
     });
     this.muted = false;
+    this.outcomeLocked = false;
     this.bindDock();
+    this.bindOutcomeScreens();
 
     this.boundLoop = this.loop.bind(this);
     this.boundResize = this.resize.bind(this);
+  }
+
+  bindOutcomeScreens() {
+    const goMenu = () => {
+      this.hideOutcomeScreens();
+      document.getElementById("btn-back-menu")?.click();
+    };
+    document.getElementById("lc-next")?.addEventListener("click", () => {
+      this.hideOutcomeScreens();
+      this.startGame(this.level + 1);
+    });
+    document.getElementById("lc-retry")?.addEventListener("click", () => {
+      this.hideOutcomeScreens();
+      this.startGame(this.level);
+    });
+    document.getElementById("lc-menu")?.addEventListener("click", goMenu);
+
+    document.getElementById("vic-retry")?.addEventListener("click", () => {
+      this.hideOutcomeScreens();
+      this.startGame(1);
+    });
+    document.getElementById("vic-menu")?.addEventListener("click", goMenu);
+
+    document.getElementById("go-retry")?.addEventListener("click", () => {
+      this.hideOutcomeScreens();
+      this.startGame(this.level);
+    });
+    document.getElementById("go-menu")?.addEventListener("click", goMenu);
+  }
+
+  hideOutcomeScreens() {
+    ["overlay-level-complete", "overlay-victory", "overlay-gameover"].forEach((id) => {
+      const el = document.getElementById(id);
+      el?.classList.remove("is-active");
+      el?.setAttribute("aria-hidden", "true");
+    });
+  }
+
+  showOutcomeOverlay(id, prefix, { score, stars, time, reason }) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const mm = String(Math.floor(time / 60)).padStart(2, "0");
+    const ss = String(Math.floor(time % 60)).padStart(2, "0");
+    const starsEl = document.getElementById(`${prefix}-stars`);
+    const scoreEl = document.getElementById(`${prefix}-score`);
+    const timeEl = document.getElementById(`${prefix}-time`);
+    if (starsEl) starsEl.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+    if (scoreEl) scoreEl.textContent = String(Math.round(score));
+    if (timeEl) timeEl.textContent = `${mm}:${ss}`;
+    if (reason && prefix === "go") {
+      const r = document.getElementById("go-reason");
+      if (r) r.textContent = reason;
+    }
+    this.hideOutcomeScreens();
+    el.classList.add("is-active");
+    el.setAttribute("aria-hidden", "false");
   }
 
   bindDock() {
@@ -167,6 +225,8 @@ export class Game {
   startGame(level = 1) {
     this.level = level;
     this.playTime = 0;
+    this.outcomeLocked = false;
+    this.hideOutcomeScreens();
     this.energy.reset();
     this.effects.triggerSweep();
     this.audio.startMusic();
@@ -192,11 +252,34 @@ export class Game {
   }
 
   completeLevel() {
+    if (this.outcomeLocked) return;
+    this.outcomeLocked = true;
     this.audio.playVictory();
+
+    const scoreData = calculateLevelScore({
+      rotorAlignment: 1,
+      valveEfficiency: 0.92,
+      completionTime: this.playTime,
+      parTime: 90,
+      obstacleHits: 0,
+      windStability: 0.95,
+      remainingEnergy: this.energy.energy,
+    });
+
     if (this.level >= this.maxLevels) {
       this.setState(GAME_STATES.VICTORY);
+      this.showOutcomeOverlay("overlay-victory", "vic", {
+        score: scoreData.totalScore,
+        stars: scoreData.stars,
+        time: this.playTime,
+      });
     } else {
       this.setState(GAME_STATES.LEVEL_COMPLETE);
+      this.showOutcomeOverlay("overlay-level-complete", "lc", {
+        score: scoreData.totalScore,
+        stars: scoreData.stars,
+        time: this.playTime,
+      });
     }
   }
 
@@ -210,9 +293,17 @@ export class Game {
     }
   }
 
-  triggerGameOver() {
+  triggerGameOver(reason = "Cryogenic energy depleted.") {
+    if (this.outcomeLocked) return;
+    this.outcomeLocked = true;
     this.audio.playError();
     this.setState(GAME_STATES.GAME_OVER);
+    this.showOutcomeOverlay("overlay-gameover", "go", {
+      score: Math.round(this.energy.energy * 4),
+      stars: 1,
+      time: this.playTime,
+      reason,
+    });
   }
 
   returnToStart() {

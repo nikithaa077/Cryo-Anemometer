@@ -727,3 +727,66 @@ body {
 .meter-fill.energy {
   background: #22c55e;
 }
+
+/* Distinct Outcome Screens */
+.outcome-panel {
+  max-width: 520px;
+  padding: 2.8cqw 3cqw;
+  text-align: center;
+}
+
+.outcome-win {
+  border-color: rgba(56, 189, 248, 0.7);
+}
+
+.outcome-victory {
+  border-color: rgba(34, 197, 94, 0.85);
+}
+
+.outcome-fail {
+  border-color: rgba(239, 68, 68, 0.8);
+}
+
+.outcome-title {
+  font-size: clamp(20px, 2.4cqw, 30px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.8cqw;
+}
+
+.outcome-victory .outcome-title {
+  color: #86efac;
+}
+
+.outcome-fail .outcome-title {
+  color: #fca5a5;
+}
+
+.outcome-reason {
+  font-size: clamp(12px, 1.2cqw, 15px);
+  color: #fecaca;
+  margin-bottom: 0.6cqw;
+}
+
+.outcome-stars {
+  font-size: clamp(24px, 3cqw, 36px);
+  letter-spacing: 6px;
+  color: #facc15;
+  margin-bottom: 1.1cqw;
+}
+
+.outcome-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  font-size: clamp(12px, 1.2cqw, 15px);
+  color: var(--ice-200);
+  margin-bottom: 1.8cqw;
+}
+
+.outcome-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
