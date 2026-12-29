@@ -10,6 +10,7 @@ import { createHud } from "./hud.js";
 import { calculateLevelScore } from "./scoring.js";
 import { EffectsEngine } from "./effects.js";
 import { AudioManager } from "./audio.js";
+import { recordLevelResult, resetAllProgress } from "./storage.js";
 
 export const GAME_STATES = Object.freeze({
   START: "start",
@@ -111,6 +112,13 @@ export class Game {
       this.startGame(this.level);
     });
     document.getElementById("go-menu")?.addEventListener("click", goMenu);
+
+    document.getElementById("btn-reset-progress")?.addEventListener("click", () => {
+      if (window.confirm("Reset all saved progress, best scores, stars, and unlocked levels?")) {
+        resetAllProgress();
+        window.location.reload();
+      }
+    });
   }
 
   hideOutcomeScreens() {
@@ -264,6 +272,12 @@ export class Game {
       obstacleHits: 0,
       windStability: 0.95,
       remainingEnergy: this.energy.energy,
+    });
+
+    recordLevelResult(this.level, {
+      score: scoreData.totalScore,
+      stars: scoreData.stars,
+      time: this.playTime,
     });
 
     if (this.level >= this.maxLevels) {
