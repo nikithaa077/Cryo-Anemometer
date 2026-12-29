@@ -6,6 +6,8 @@ import { Level2 } from "./level2.js";
 import { Level3 } from "./level3.js";
 import { Level4 } from "./level4.js";
 import { Level5 } from "./level5.js";
+import { createHud } from "./hud.js";
+import { calculateLevelScore } from "./scoring.js";
 
 export const GAME_STATES = Object.freeze({
   START: "start",
@@ -61,6 +63,15 @@ export class Game {
       onComplete: () => this.completeLevel(),
     });
     this.dockEl = document.getElementById("machinery-dock");
+    this.hud = createHud({
+      onPause: () => this.togglePause(),
+      onRestart: () => this.startGame(this.level),
+      onSettings: () => document.getElementById("overlay-settings")?.classList.add("is-active"),
+      onMuteToggle: (muted) => {
+        this.muted = muted;
+      },
+    });
+    this.muted = false;
     this.bindDock();
 
     this.boundLoop = this.loop.bind(this);
@@ -139,6 +150,7 @@ export class Game {
 
     this.state = nextState;
     this.dockEl?.classList.toggle("hidden", nextState !== GAME_STATES.PLAYING);
+    this.hud?.setVisible(nextState === GAME_STATES.PLAYING || nextState === GAME_STATES.PAUSED);
     this.onStateChange?.(nextState, prevState, {
       level: this.level,
       playTime: this.playTime,
@@ -294,11 +306,61 @@ export class Game {
 
     if (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED) {
       this.renderActiveStage(ctx, w, h);
+      this.syncHud();
     }
 
     if (this.state !== GAME_STATES.START && this.state !== GAME_STATES.PLAYING) {
       this.renderStateBanner(ctx, w, h);
     }
+  }
+
+  syncHud() {
+    if (!this.hud) return;
+    let towers = [];
+    let timer = this.playTime;
+    let empCountdown = null;
+
+    if (this.level === 1) {
+      towers = [this.level1.towerA, this.level1.towerB];
+    } else if (this.level === 2) {
+      towers = this.level2.towers.map((g) => g.tower);
+    } else if (this.level === 3) {
+      towers = this.level3.nodes.map((n) => n.tower);
+      timer = this.level3.timeLeft;
+    } else if (this.level === 4) {
+      towers = this.level4.nodes.map((n) => n.tower);
+      empCountdown = this.level4.empCountdown;
+    } else if (this.level === 5) {
+      towers = this.level5.nodes.map((n) => n.tower);
+      empCountdown = this.level5.empCountdown;
+    } else {
+      towers = [this.tower];
+    }
+
+    const balancedRatio =
+      towers.length > 0
+        ? towers.filter((t) => t.telemetry.status.key === "balanced").length / towers.length
+        : 0;
+    const scoreData = calculateLevelScore({
+      rotorAlignment: balancedRatio,
+      valveEfficiency: 0.8 + balancedRatio * 0.2,
+      completionTime: this.playTime,
+      parTime: 90,
+      obstacleHits: 0,
+      windStability: balancedRatio,
+      remainingEnergy: this.energy.energy,
+    });
+
+    this.hud.update({
+      level: this.level,
+      towers,
+      energy: this.energy.energy,
+      timer,
+      empCountdown,
+      score: scoreData.totalScore,
+      stars: scoreData.stars,
+      paused: this.state === GAME_STATES.PAUSED,
+    });
   }
 
   renderActiveStage(ctx, w, h) {

@@ -15,6 +15,41 @@
       MENU
     </button>
 
+    <!-- Readable In-Game HUD -->
+    <header id="game-hud" class="game-hud hidden" aria-label="In-Game HUD">
+      <div class="hud-row hud-top">
+        <div class="hud-objective" id="hud-objective">L1: Balance both towers</div>
+        <div class="hud-controls">
+          <button id="hud-btn-pause" class="hud-ctrl-btn" type="button">PAUSE</button>
+          <button id="hud-btn-restart" class="hud-ctrl-btn" type="button">RESTART</button>
+          <button id="hud-btn-settings" class="hud-ctrl-btn" type="button">SETTINGS</button>
+          <button id="hud-btn-mute" class="hud-ctrl-btn" type="button">MUTE</button>
+        </div>
+      </div>
+
+      <div class="hud-row hud-metrics">
+        <div class="hud-chips" id="hud-tower-chips"></div>
+        <div class="hud-stats">
+          <span id="hud-target-range" class="hud-pill">Target: 50–60 kPa</span>
+          <span id="hud-timer" class="hud-pill">00:00</span>
+          <span id="hud-emp" class="hud-pill">EMP: —</span>
+          <span class="hud-pill">SCORE: <strong id="hud-score">0</strong></span>
+          <span id="hud-stars" class="hud-stars">★★★</span>
+        </div>
+      </div>
+
+      <div class="hud-row hud-meters">
+        <div class="meter-group">
+          <span class="meter-label">WIND</span>
+          <div class="meter-track"><div id="hud-wind-bar" class="meter-fill wind"></div></div>
+        </div>
+        <div class="meter-group">
+          <span class="meter-label">ENERGY</span>
+          <div class="meter-track"><div id="hud-energy-bar" class="meter-fill energy"></div></div>
+        </div>
+      </div>
+    </header>
+
     <!-- In-game Machinery Control Dock -->
     <div id="machinery-dock" class="machinery-dock hidden" role="toolbar" aria-label="Machinery Controls">
       <div class="dock-group">
