@@ -111,29 +111,21 @@
     <section id="overlay-howto" class="overlay sub-overlay" aria-label="How to Play" aria-hidden="true">
       <div class="cryo-panel sub-panel">
         <header class="sub-header">
-          <h2>How to Play</h2>
+          <h2>How to Play — Interactive Tutorial</h2>
           <button class="close-btn" type="button" data-close aria-label="Back to Main Menu">&times;</button>
         </header>
-        <div class="info-content">
-          <div class="info-row">
-            <span class="key-cap">WASD</span>
-            <p>Adjust sensor orientation and stabilize the anemometer rig against crosswinds.</p>
+        <div class="tutorial-shell">
+          <div class="tutorial-meta">
+            <span id="tut-progress" class="level-badge">STEP 1 / 6</span>
+            <h3 id="tut-step-title">1. Cup Rotor Control</h3>
+            <p id="tut-step-desc"></p>
           </div>
-          <div class="info-row">
-            <span class="key-cap">SPACE</span>
-            <p>Trigger a thermal pulse to prevent cryo-frost buildup on the rotor blades.</p>
-          </div>
-          <div class="info-row">
-            <span class="key-cap">SHIFT</span>
-            <p>Engage precision dampening mode for accurate peak-gust calibration.</p>
-          </div>
-          <div class="info-row">
-            <span class="key-cap">ESC</span>
-            <p>Pause the simulation and return to the Main Menu at any time.</p>
-          </div>
+          <canvas id="tutorial-canvas" class="tutorial-canvas" aria-label="Interactive Tutorial Canvas"></canvas>
+          <p id="tut-step-hint" class="tutorial-hint"></p>
         </div>
-        <div class="sub-footer">
-          <button class="menu-btn compact" type="button" data-close>Back to Menu</button>
+        <div class="sub-footer tutorial-footer">
+          <button id="tut-prev" class="menu-btn compact" type="button">Previous</button>
+          <button id="tut-next" class="menu-btn compact primary" type="button">Next Step</button>
         </div>
       </div>
     </section>
