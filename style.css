@@ -809,3 +809,55 @@ body {
   gap: 12px;
   flex-wrap: wrap;
 }
+
+/* Cryogenic Aesthetic Polish: Radial Lighting, Brushed Metal, Bevels & Tabular Monospace */
+body {
+  background:
+    radial-gradient(circle at 20% 25%, rgba(14, 165, 233, 0.22), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.16), transparent 48%),
+    radial-gradient(circle at 50% 45%, #0c2238 0%, #03070d 78%);
+}
+
+.cryo-panel {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(186, 230, 253, 0.025) 0px,
+      rgba(186, 230, 253, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(155deg, rgba(16, 39, 64, 0.9) 0%, rgba(7, 19, 34, 0.92) 55%, rgba(4, 13, 24, 0.95) 100%);
+  border-color: rgba(125, 211, 252, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.35),
+    inset 0 -2px 0 rgba(2, 10, 18, 0.75),
+    0 20px 55px rgba(0, 0, 0, 0.6),
+    0 0 38px rgba(56, 189, 248, 0.18);
+}
+
+.menu-btn,
+.dock-btn,
+.hud-ctrl-btn {
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.3),
+    inset 0 -2px 0 rgba(2, 10, 20, 0.65);
+}
+
+.machinery-dock,
+.game-hud {
+  border-color: rgba(125, 211, 252, 0.48);
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.25),
+    0 0 18px rgba(56, 189, 248, 0.18),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.hud-pill,
+.tower-chip,
+.outcome-stats strong,
+.menu-footer strong,
+.level-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
