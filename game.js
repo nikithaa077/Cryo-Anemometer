@@ -8,6 +8,7 @@ import { Level4 } from "./level4.js";
 import { Level5 } from "./level5.js";
 import { createHud } from "./hud.js";
 import { calculateLevelScore } from "./scoring.js";
+import { EffectsEngine } from "./effects.js";
 
 export const GAME_STATES = Object.freeze({
   START: "start",
@@ -43,6 +44,7 @@ export class Game {
 
     this.particlesEnabled = true;
     this.particles = this.createParticles(64);
+    this.effects = new EffectsEngine(this.logicalWidth, this.logicalHeight);
     this.machinery = new MachineryController(canvas, this.logicalWidth, this.logicalHeight);
     this.tower = new AnemometerTower(this.logicalWidth / 2, 345);
     this.energy = new EnergySystem(100);
@@ -163,6 +165,7 @@ export class Game {
     this.level = level;
     this.playTime = 0;
     this.energy.reset();
+    this.effects.triggerSweep();
     if (level === 1) this.level1.reset();
     if (level === 2) this.level2.reset();
     if (level === 3) this.level3.reset();
@@ -232,6 +235,7 @@ export class Game {
     if (this.state === GAME_STATES.PAUSED) return;
 
     this.elapsed += dt;
+    this.effects.update(dt);
 
     if (this.state === GAME_STATES.PLAYING) {
       this.playTime += dt;
@@ -295,14 +299,7 @@ export class Game {
     }
 
     // Drifting frost particles
-    if (this.particlesEnabled) {
-      for (const p of this.particles) {
-        ctx.fillStyle = `rgba(200, 238, 255, ${p.alpha})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+    this.effects.renderBackdrop(ctx, this.particlesEnabled);
 
     if (this.state === GAME_STATES.PLAYING || this.state === GAME_STATES.PAUSED) {
       this.renderActiveStage(ctx, w, h);
@@ -312,6 +309,8 @@ export class Game {
     if (this.state !== GAME_STATES.START && this.state !== GAME_STATES.PLAYING) {
       this.renderStateBanner(ctx, w, h);
     }
+
+    this.effects.renderForeground(ctx);
   }
 
   syncHud() {
