@@ -3,6 +3,7 @@ import { AnemometerTower } from "./wind-system.js";
 import { EnergySystem } from "./energy.js";
 import { Level1 } from "./level1.js";
 import { Level2 } from "./level2.js";
+import { Level3 } from "./level3.js";
 
 export const GAME_STATES = Object.freeze({
   START: "start",
@@ -47,6 +48,10 @@ export class Game {
     this.level2 = new Level2(canvas, this.logicalWidth, this.logicalHeight, {
       onComplete: () => this.completeLevel(),
     });
+    this.level3 = new Level3(canvas, this.logicalWidth, this.logicalHeight, {
+      onComplete: () => this.completeLevel(),
+      onGameOver: () => this.triggerGameOver(),
+    });
     this.dockEl = document.getElementById("machinery-dock");
     this.bindDock();
 
@@ -80,6 +85,7 @@ export class Game {
     this.machinery.attach();
     this.level1.attach();
     this.level2.attach();
+    this.level3.attach();
     window.addEventListener("resize", this.boundResize);
     this.lastTime = 0;
     this.rafId = requestAnimationFrame(this.boundLoop);
@@ -90,6 +96,7 @@ export class Game {
     this.machinery.detach();
     this.level1.detach();
     this.level2.detach();
+    this.level3.detach();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -134,6 +141,7 @@ export class Game {
     this.energy.reset();
     if (level === 1) this.level1.reset();
     if (level === 2) this.level2.reset();
+    if (level === 3) this.level3.reset();
     this.setState(GAME_STATES.PLAYING, { force: true });
   }
 
@@ -205,6 +213,8 @@ export class Game {
         this.level1.update(dt);
       } else if (this.level === 2) {
         this.level2.update(dt);
+      } else if (this.level === 3) {
+        this.level3.update(dt);
       } else {
         this.machinery.update(dt);
         this.tower.update(dt, {
@@ -281,6 +291,11 @@ export class Game {
     }
     if (this.level === 2) {
       this.level2.render(ctx);
+      this.energy.renderHudBar(ctx, 24, 20, 200, 16);
+      return;
+    }
+    if (this.level === 3) {
+      this.level3.render(ctx);
       this.energy.renderHudBar(ctx, 24, 20, 200, 16);
       return;
     }
