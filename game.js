@@ -1,3 +1,5 @@
+import { MachineryController } from "./machinery.js";
+
 export const GAME_STATES = Object.freeze({
   START: "start",
   STORY: "story",
@@ -32,9 +34,20 @@ export class Game {
 
     this.particlesEnabled = true;
     this.particles = this.createParticles(64);
+    this.machinery = new MachineryController(canvas, this.logicalWidth, this.logicalHeight);
+    this.dockEl = document.getElementById("machinery-dock");
+    this.bindDock();
 
     this.boundLoop = this.loop.bind(this);
     this.boundResize = this.resize.bind(this);
+  }
+
+  bindDock() {
+    this.dockEl?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-machinery]");
+      if (!btn) return;
+      this.machinery.applyDockAction(btn.dataset.machinery);
+    });
   }
 
   createParticles(count) {
@@ -52,6 +65,7 @@ export class Game {
     if (this.running) return;
     this.running = true;
     this.resize();
+    this.machinery.attach();
     window.addEventListener("resize", this.boundResize);
     this.lastTime = 0;
     this.rafId = requestAnimationFrame(this.boundLoop);
@@ -59,6 +73,7 @@ export class Game {
 
   stop() {
     this.running = false;
+    this.machinery.detach();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -88,6 +103,7 @@ export class Game {
     if (prevState === nextState && !context.force) return false;
 
     this.state = nextState;
+    this.dockEl?.classList.toggle("hidden", nextState !== GAME_STATES.PLAYING);
     this.onStateChange?.(nextState, prevState, {
       level: this.level,
       playTime: this.playTime,
@@ -166,6 +182,7 @@ export class Game {
 
     if (this.state === GAME_STATES.PLAYING) {
       this.playTime += dt;
+      this.machinery.update(dt);
     }
 
     if (this.particlesEnabled) {
@@ -223,27 +240,16 @@ export class Game {
   }
 
   renderActiveStage(ctx, w, h) {
-    ctx.strokeStyle = "rgba(125, 211, 252, 0.16)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(w / 2, 0);
-    ctx.lineTo(w / 2, h);
-    ctx.moveTo(0, h / 2);
-    ctx.lineTo(w, h / 2);
-    ctx.stroke();
+    this.machinery.render(ctx);
 
-    ctx.fillStyle = "rgba(224, 242, 254, 0.9)";
-    ctx.font = "600 26px system-ui, -apple-system, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(`Sector ${String(this.level).padStart(2, "0")} — Stage Active`, w / 2, h / 2 - 14);
-
-    ctx.fillStyle = "rgba(148, 179, 200, 0.8)";
-    ctx.font = "400 15px system-ui, -apple-system, sans-serif";
+    ctx.fillStyle = "rgba(186, 230, 253, 0.85)";
+    ctx.font = "600 13px system-ui, -apple-system, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
     ctx.fillText(
-      `t = ${this.playTime.toFixed(1)}s  |  State: ${this.state}  |  Press ESC or click MENU`,
-      w / 2,
-      h / 2 + 18
+      `SECTOR ${String(this.level).padStart(2, "0")}  |  t = ${this.playTime.toFixed(1)}s  |  Drag Rotor/Valve or Scroll Wheel`,
+      24,
+      22
     );
   }
 

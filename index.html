@@ -15,6 +15,23 @@
       MENU
     </button>
 
+    <!-- In-game Machinery Control Dock -->
+    <div id="machinery-dock" class="machinery-dock hidden" role="toolbar" aria-label="Machinery Controls">
+      <div class="dock-group">
+        <span class="dock-label">ROTOR (A/D)</span>
+        <button class="dock-btn" type="button" data-machinery="rotor-dec" aria-label="Decrease Rotor Speed">−</button>
+        <button class="dock-btn" type="button" data-machinery="rotor-inc" aria-label="Increase Rotor Speed">+</button>
+        <button class="dock-btn" type="button" data-machinery="rotor-reset">Reset</button>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="dock-group">
+        <span class="dock-label">VALVE (W/S)</span>
+        <button class="dock-btn" type="button" data-machinery="valve-dec" aria-label="Close Frost Valve">−</button>
+        <button class="dock-btn" type="button" data-machinery="valve-inc" aria-label="Open Frost Valve">+</button>
+        <button class="dock-btn accent" type="button" data-machinery="valve-pulse">Pulse (Space)</button>
+      </div>
+    </div>
+
     <!-- Main Menu Overlay -->
     <section id="main-menu" class="overlay overlay-main is-active" aria-label="Main Menu">
       <div class="cryo-panel main-panel">

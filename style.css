@@ -466,3 +466,70 @@ body {
   opacity: 0;
   pointer-events: none;
 }
+
+/* Machinery Control Dock */
+.machinery-dock {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  background: rgba(6, 18, 32, 0.8);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.25s ease, transform 0.25s var(--ease-cryo);
+}
+
+.machinery-dock.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 14px);
+}
+
+.dock-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dock-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ice-300);
+  margin-right: 4px;
+}
+
+.dock-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(125, 211, 252, 0.22);
+}
+
+.dock-btn {
+  padding: 5px 11px;
+  border-radius: 5px;
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  background: rgba(15, 38, 62, 0.75);
+  color: var(--ice-100);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dock-btn:hover {
+  border-color: var(--ice-300);
+  background: rgba(14, 165, 233, 0.28);
+}
+
+.dock-btn.accent {
+  border-color: rgba(125, 211, 252, 0.6);
+  background: rgba(14, 165, 233, 0.25);
+}
