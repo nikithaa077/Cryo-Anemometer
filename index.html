@@ -9,6 +9,169 @@
 <body>
   <main class="stage-container">
     <canvas id="stage" aria-label="16:9 Simulation Stage"></canvas>
+
+    <!-- In-game HUD Return Button -->
+    <button id="btn-back-menu" class="hud-menu-btn hidden" type="button" aria-label="Return to Main Menu">
+      MENU
+    </button>
+
+    <!-- Main Menu Overlay -->
+    <section id="main-menu" class="overlay overlay-main is-active" aria-label="Main Menu">
+      <div class="cryo-panel main-panel">
+        <header class="title-block">
+          <p class="eyebrow">SUB-ZERO ATMOSPHERIC SUITE</p>
+          <h1 class="game-title">CRYO <span>ANEMOMETER</span></h1>
+          <div class="title-divider"></div>
+        </header>
+
+        <nav class="menu-nav" aria-label="Primary Menu">
+          <button class="menu-btn primary" type="button" data-action="play">
+            <span class="btn-label">Play Game</span>
+            <span class="btn-glow" aria-hidden="true"></span>
+          </button>
+          <button class="menu-btn" type="button" data-action="levels">
+            <span class="btn-label">Level Selection</span>
+          </button>
+          <button class="menu-btn" type="button" data-action="howto">
+            <span class="btn-label">How to Play</span>
+          </button>
+          <button class="menu-btn" type="button" data-action="settings">
+            <span class="btn-label">Settings</span>
+          </button>
+          <button class="menu-btn" type="button" data-action="credits">
+            <span class="btn-label">Credits</span>
+          </button>
+        </nav>
+
+        <footer class="menu-footer">
+          <span>TEMP: <strong id="status-temp">-196°C</strong></span>
+          <span>PRESSURE: <strong>1.01 ATM</strong></span>
+          <span>v0.1.0</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Level Selection Overlay -->
+    <section id="overlay-levels" class="overlay sub-overlay" aria-label="Level Selection" aria-hidden="true">
+      <div class="cryo-panel sub-panel">
+        <header class="sub-header">
+          <h2>Level Selection</h2>
+          <button class="close-btn" type="button" data-close aria-label="Back to Main Menu">&times;</button>
+        </header>
+        <div class="level-grid">
+          <button class="level-card" type="button" data-level="1">
+            <span class="level-num">01</span>
+            <h3>Permafrost Outpost</h3>
+            <p>Calm gusts · -42°C</p>
+            <span class="level-badge">UNLOCKED</span>
+          </button>
+          <button class="level-card" type="button" data-level="2">
+            <span class="level-num">02</span>
+            <h3>Glacial Conduit</h3>
+            <p>Crosswinds · -88°C</p>
+            <span class="level-badge">UNLOCKED</span>
+          </button>
+          <button class="level-card" type="button" data-level="3">
+            <span class="level-num">03</span>
+            <h3>Cryo Turbine Bay</h3>
+            <p>Turbulent shear · -140°C</p>
+            <span class="level-badge">UNLOCKED</span>
+          </button>
+          <button class="level-card" type="button" data-level="4">
+            <span class="level-num">04</span>
+            <h3>Absolute Vortex</h3>
+            <p>Extreme gale · -196°C</p>
+            <span class="level-badge">UNLOCKED</span>
+          </button>
+        </div>
+        <div class="sub-footer">
+          <button class="menu-btn compact" type="button" data-close>Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to Play Overlay -->
+    <section id="overlay-howto" class="overlay sub-overlay" aria-label="How to Play" aria-hidden="true">
+      <div class="cryo-panel sub-panel">
+        <header class="sub-header">
+          <h2>How to Play</h2>
+          <button class="close-btn" type="button" data-close aria-label="Back to Main Menu">&times;</button>
+        </header>
+        <div class="info-content">
+          <div class="info-row">
+            <span class="key-cap">WASD</span>
+            <p>Adjust sensor orientation and stabilize the anemometer rig against crosswinds.</p>
+          </div>
+          <div class="info-row">
+            <span class="key-cap">SPACE</span>
+            <p>Trigger a thermal pulse to prevent cryo-frost buildup on the rotor blades.</p>
+          </div>
+          <div class="info-row">
+            <span class="key-cap">SHIFT</span>
+            <p>Engage precision dampening mode for accurate peak-gust calibration.</p>
+          </div>
+          <div class="info-row">
+            <span class="key-cap">ESC</span>
+            <p>Pause the simulation and return to the Main Menu at any time.</p>
+          </div>
+        </div>
+        <div class="sub-footer">
+          <button class="menu-btn compact" type="button" data-close>Back to Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Overlay -->
+    <section id="overlay-settings" class="overlay sub-overlay" aria-label="Settings" aria-hidden="true">
+      <div class="cryo-panel sub-panel">
+        <header class="sub-header">
+          <h2>Settings</h2>
+          <button class="close-btn" type="button" data-close aria-label="Back to Main Menu">&times;</button>
+        </header>
+        <div class="settings-list">
+          <label class="setting-item">
+            <span>Master Audio</span>
+            <input id="setting-audio" type="range" min="0" max="100" value="75" />
+          </label>
+          <label class="setting-item">
+            <span>Wind Ambience</span>
+            <input id="setting-wind" type="range" min="0" max="100" value="60" />
+          </label>
+          <label class="setting-item toggle-row">
+            <span>Frost Particles</span>
+            <input id="setting-particles" type="checkbox" checked />
+          </label>
+          <label class="setting-item toggle-row">
+            <span>Screen Glow Effects</span>
+            <input id="setting-glow" type="checkbox" checked />
+          </label>
+        </div>
+        <div class="sub-footer">
+          <button class="menu-btn compact" type="button" data-close>Save &amp; Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Credits Overlay -->
+    <section id="overlay-credits" class="overlay sub-overlay" aria-label="Credits" aria-hidden="true">
+      <div class="cryo-panel sub-panel">
+        <header class="sub-header">
+          <h2>Credits</h2>
+          <button class="close-btn" type="button" data-close aria-label="Back to Main Menu">&times;</button>
+        </header>
+        <div class="credits-content">
+          <p class="credit-role">CONCEPT &amp; DESIGN</p>
+          <p class="credit-name">Cryo Anemometer Team</p>
+          <p class="credit-role">ENGINE &amp; VISUALS</p>
+          <p class="credit-name">HTML5 Canvas · CSS3 · ES Modules</p>
+          <p class="credit-role">ATMOSPHERIC THEME</p>
+          <p class="credit-name">Sub-Zero Telemetry UI</p>
+        </div>
+        <div class="sub-footer">
+          <button class="menu-btn compact" type="button" data-close>Back to Menu</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script type="module" src="main.js"></script>
